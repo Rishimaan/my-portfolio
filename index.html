@@ -1,0 +1,591 @@
+ƒ<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rishimaan Shukla — Senior Java Backend Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #050810; --bg2: #0b1120;
+  --accent: #4f9cf9; --accent2: #7c3aed; --accent3: #06d6a0;
+  --text: #f0f4ff; --muted: #8892a4;
+  --card: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.08);
+  --glow: rgba(79,156,249,0.15);
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; cursor: none; }
+
+/* CURSOR */
+.cursor { width: 10px; height: 10px; background: var(--accent3); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); mix-blend-mode: screen; transition: width .2s, height .2s, background .2s; }
+.cursor-ring { width: 38px; height: 38px; border: 1.5px solid rgba(79,156,249,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s, border-color .3s; }
+.cursor-ring.big { width: 60px; height: 60px; border-color: var(--accent3); }
+
+/* CANVASES */
+#bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#hero-canvas { position: absolute; inset: 0; z-index: 0; pointer-events: none; width: 100%; height: 100%; }
+
+/* ORBS */
+.orb { position: fixed; border-radius: 50%; filter: blur(130px); pointer-events: none; z-index: 0; }
+.orb1 { width: 700px; height: 700px; background: rgba(79,156,249,0.06); top: -200px; right: -150px; animation: od 14s ease-in-out infinite alternate; }
+.orb2 { width: 600px; height: 600px; background: rgba(124,58,237,0.06); bottom: -100px; left: -150px; animation: od 18s ease-in-out infinite alternate-reverse; }
+.orb3 { width: 400px; height: 400px; background: rgba(6,214,160,0.04); top: 50%; left: 50%; transform: translate(-50%,-50%); animation: op 10s ease-in-out infinite; }
+@keyframes od { from{transform:translate(0,0);} to{transform:translate(40px,30px);} }
+@keyframes op { 0%,100%{opacity:.5;transform:translate(-50%,-50%)scale(1);} 50%{opacity:1;transform:translate(-50%,-50%)scale(1.3);} }
+
+/* LAYOUT */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.2rem 0; backdrop-filter: blur(24px); border-bottom: 1px solid var(--border); background: rgba(5,8,16,0.75); transition: background .3s; }
+.nav-inner { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+.nav-logo { font-family: 'Syne',sans-serif; font-size: 1.4rem; font-weight: 800; background: linear-gradient(135deg,var(--accent),var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -.02em; }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: .82rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; transition: color .2s; position: relative; }
+.nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--accent3); transition: width .3s; }
+.nav-links a:hover { color: var(--text); }
+.nav-links a:hover::after { width: 100%; }
+.nav-actions { display: flex; gap: .6rem; align-items: center; }
+.nav-li { display: inline-flex; align-items: center; gap: .4rem; background: transparent; border: 1px solid rgba(79,156,249,0.35); color: var(--accent); padding: .42rem 1rem; border-radius: 7px; font-size: .78rem; font-weight: 600; text-decoration: none; transition: all .25s; cursor: none; }
+.nav-li:hover { background: rgba(79,156,249,0.1); }
+.nav-dl { display: inline-flex; align-items: center; gap: .4rem; background: var(--accent); color: #050810; padding: .45rem 1rem; border-radius: 7px; font-size: .78rem; font-weight: 700; text-decoration: none; cursor: none; border: none; transition: box-shadow .25s,transform .25s; }
+.nav-dl:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(79,156,249,0.4); }
+
+/* HERO */
+.hero { min-height: 100vh; display: flex; align-items: center; position: relative; z-index: 1; padding-top: 5rem; overflow: hidden; }
+.hero-content { max-width: 640px; position: relative; z-index: 2; }
+.hero-badge { display: inline-flex; align-items: center; gap: .5rem; background: rgba(6,214,160,0.08); border: 1px solid rgba(6,214,160,0.25); border-radius: 100px; padding: .4rem 1rem; font-size: .74rem; font-weight: 500; color: var(--accent3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 1.75rem; animation: fUp .6s ease both; }
+.badge-dot { width: 6px; height: 6px; background: var(--accent3); border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(1.7);} }
+
+.hero h1 { font-family: 'Syne',sans-serif; font-size: clamp(3.2rem,7vw,6.5rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; margin-bottom: 1.5rem; animation: fUp .6s .1s ease both; transform-style: preserve-3d; will-change: transform; }
+.hero h1 .l1 { display: block; color: var(--text); }
+.hero h1 .l2 { display: block; background: linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gs 4s linear infinite; }
+@keyframes gs { 0%{background-position:0%;} 100%{background-position:200%;} }
+
+.hero-desc { font-size: 1.05rem; line-height: 1.75; color: var(--muted); max-width: 530px; margin-bottom: 2.25rem; animation: fUp .6s .2s ease both; }
+.hero-desc strong { color: var(--text); font-weight: 500; }
+.hero-ctas { display: flex; gap: .85rem; flex-wrap: wrap; animation: fUp .6s .3s ease both; }
+
+.btn-primary { display: inline-flex; align-items: center; gap: .5rem; background: var(--accent); color: #050810; padding: .85rem 1.9rem; border-radius: 9px; font-weight: 700; font-size: .9rem; text-decoration: none; border: none; cursor: none; position: relative; overflow: hidden; transition: transform .2s,box-shadow .2s; box-shadow: 0 0 30px rgba(79,156,249,0.35); }
+.btn-primary::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.18)); transform: translateX(-100%); transition: transform .4s; }
+.btn-primary:hover::before { transform: translateX(100%); }
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 60px rgba(79,156,249,0.55); }
+
+.btn-li { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid rgba(79,156,249,0.35); color: var(--accent); padding: .85rem 1.9rem; border-radius: 9px; font-weight: 500; font-size: .9rem; text-decoration: none; cursor: none; background: transparent; transition: all .25s; }
+.btn-li:hover { background: rgba(79,156,249,0.1); transform: translateY(-3px); }
+
+.btn-dl { display: inline-flex; align-items: center; gap: .5rem; background: linear-gradient(135deg,var(--accent2),#6d28d9); color: #fff; padding: .85rem 1.9rem; border-radius: 9px; font-weight: 700; font-size: .9rem; text-decoration: none; cursor: none; border: none; position: relative; overflow: hidden; transition: transform .2s,box-shadow .2s; box-shadow: 0 0 28px rgba(124,58,237,0.3); }
+.btn-dl::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.15)); transform: translateX(-100%); transition: transform .4s; }
+.btn-dl:hover::before { transform: translateX(100%); }
+.btn-dl:hover { transform: translateY(-3px); box-shadow: 0 0 60px rgba(124,58,237,0.5); }
+
+.hero-stats { display: flex; gap: 2.75rem; margin-top: 3.5rem; animation: fUp .6s .5s ease both; }
+.stat-num { font-family: 'Syne',sans-serif; font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg,var(--accent),var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stat-label { font-size: .73rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-top: 2px; }
+
+@keyframes fUp { from{opacity:0;transform:translateY(28px);} to{opacity:1;transform:translateY(0);} }
+
+/* 3D CARD */
+.hero-3d-wrap { position: absolute; right: 2rem; top: 50%; transform: translateY(-50%); z-index: 2; perspective: 1000px; display: none; }
+@media(min-width:1060px){ .hero-3d-wrap { display: block; } }
+.hero-3d-card { width: 320px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 1.75rem; transform-style: preserve-3d; animation: cardFloat 7s ease-in-out infinite; backdrop-filter: blur(14px); box-shadow: 0 0 80px rgba(79,156,249,0.1),0 40px 80px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+.hero-3d-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%,rgba(79,156,249,0.09),transparent 60%); }
+.hero-3d-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg,transparent,rgba(79,156,249,0.6),transparent); }
+@keyframes cardFloat { 0%,100%{transform:rotateY(-9deg)rotateX(5deg)translateY(0px);} 33%{transform:rotateY(5deg)rotateX(-3deg)translateY(-18px);} 66%{transform:rotateY(-3deg)rotateX(7deg)translateY(-9px);} }
+.c3-avatar { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg,var(--accent2),var(--accent)); display: flex; align-items: center; justify-content: center; font-family: 'Syne',sans-serif; font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 1.1rem; box-shadow: 0 8px 24px rgba(79,156,249,0.3); }
+.c3-name { font-family: 'Syne',sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: .2rem; }
+.c3-role { font-size: .75rem; color: var(--muted); margin-bottom: 1.3rem; }
+.c3-row { display: flex; align-items: center; gap: .6rem; margin-bottom: .65rem; }
+.c3-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .85rem; flex-shrink: 0; }
+.c3-icon.b { background: rgba(79,156,249,0.15); }
+.c3-icon.g { background: rgba(6,214,160,0.15); }
+.c3-icon.p { background: rgba(124,58,237,0.15); }
+.c3-txt { font-size: .76rem; color: var(--muted); line-height: 1.3; }
+.c3-txt strong { color: var(--text); font-weight: 500; display: block; font-size: .8rem; }
+.c3-bars { margin-top: 1.3rem; }
+.c3-bar-row { display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted); margin-bottom: .28rem; }
+.c3-bar { height: 3px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; margin-bottom: .55rem; }
+.c3-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg,var(--accent),var(--accent3)); transform-origin: left; animation: bg 1.6s ease both; }
+@keyframes bg { from{transform:scaleX(0);} to{transform:scaleX(1);} }
+
+/* SECTIONS */
+section { position: relative; z-index: 1; padding: 6rem 0; }
+.section-label { font-family: 'JetBrains Mono',monospace; font-size: .72rem; color: var(--accent3); letter-spacing: .18em; text-transform: uppercase; margin-bottom: .7rem; }
+.section-title { font-family: 'Syne',sans-serif; font-size: clamp(2rem,4vw,3rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 1rem; }
+.section-sub { color: var(--muted); font-size: .95rem; line-height: 1.65; max-width: 520px; }
+.divider { height: 1px; background: linear-gradient(90deg,transparent,var(--border),transparent); }
+
+/* SKILLS */
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(265px,1fr)); gap: 1.2rem; margin-top: 3rem; }
+.skill-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; transition: transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s; position: relative; overflow: hidden; transform-style: preserve-3d; will-change: transform; }
+.skill-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at top left,var(--glow),transparent 70%); opacity: 0; transition: opacity .35s; }
+.skill-card:hover { border-color: rgba(79,156,249,0.35); box-shadow: 0 16px 50px rgba(79,156,249,0.12); }
+.skill-card:hover::before { opacity: 1; }
+.skill-cat { font-size: .69rem; font-family: 'JetBrains Mono',monospace; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .55rem; }
+.skill-name { font-weight: 600; font-size: .97rem; margin-bottom: .8rem; }
+.skill-tags { display: flex; flex-wrap: wrap; gap: .38rem; }
+.tag { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; padding: .2rem .58rem; font-size: .71rem; color: var(--muted); font-family: 'JetBrains Mono',monospace; transition: all .2s; }
+.tag:hover { border-color: rgba(79,156,249,0.4); color: var(--accent); background: rgba(79,156,249,0.08); }
+.tag.a { background: rgba(79,156,249,0.08); border-color: rgba(79,156,249,0.22); color: var(--accent); }
+.tag.g { background: rgba(6,214,160,0.08); border-color: rgba(6,214,160,0.22); color: var(--accent3); }
+.tag.p { background: rgba(124,58,237,0.08); border-color: rgba(124,58,237,0.22); color: #a78bfa; }
+
+/* EXPERIENCE */
+.exp-timeline { margin-top: 3rem; position: relative; }
+.exp-timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg,var(--accent),var(--accent2),transparent); }
+.exp-item { padding-left: 2.5rem; margin-bottom: 3.5rem; position: relative; }
+.exp-item::before { content: ''; position: absolute; left: -5px; top: 14px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 0 14px var(--accent),0 0 28px rgba(79,156,249,0.4); transition: box-shadow .3s; }
+.exp-item:hover::before { box-shadow: 0 0 22px var(--accent),0 0 55px rgba(79,156,249,0.7); }
+.exp-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; transition: border-color .3s,transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s; transform-style: preserve-3d; will-change: transform; }
+.exp-box:hover { border-color: rgba(79,156,249,0.25); box-shadow: 0 8px 40px rgba(79,156,249,0.08); }
+.exp-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .5rem; margin-bottom: .3rem; }
+.exp-company { font-family: 'Syne',sans-serif; font-size: 1.2rem; font-weight: 700; }
+.exp-date { font-family: 'JetBrains Mono',monospace; font-size: .7rem; color: var(--muted); background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; padding: .22rem .65rem; }
+.exp-role { color: var(--accent3); font-size: .84rem; font-weight: 500; margin-bottom: .6rem; }
+.exp-desc { color: var(--muted); font-size: .87rem; line-height: 1.6; margin-bottom: 1rem; }
+.exp-points { list-style: none; }
+.exp-points li { font-size: .85rem; color: #a0aec0; padding: .38rem 0 .38rem 1.2rem; position: relative; line-height: 1.55; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.exp-points li:last-child { border-bottom: none; }
+.exp-points li::before { content: '▸'; position: absolute; left: 0; color: var(--accent3); font-size: .66rem; top: .5rem; }
+.exp-env { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .38rem; }
+
+/* PROJECTS */
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(295px,1fr)); gap: 1.4rem; margin-top: 3rem; }
+.project-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 1.75rem; transition: transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s; position: relative; overflow: hidden; transform-style: preserve-3d; will-change: transform; cursor: none; }
+.project-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(79,156,249,0.07),transparent 60%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.project-card:hover { border-color: rgba(79,156,249,0.3); box-shadow: 0 20px 60px rgba(79,156,249,0.12); }
+.project-card:hover::after { opacity: 1; }
+.proj-num { font-family: 'Syne',sans-serif; font-size: 4rem; font-weight: 800; color: rgba(255,255,255,0.03); position: absolute; top: .5rem; right: 1.2rem; line-height: 1; pointer-events: none; transition: color .3s; }
+.project-card:hover .proj-num { color: rgba(79,156,249,0.07); }
+.proj-title { font-family: 'Syne',sans-serif; font-size: .98rem; font-weight: 700; margin-bottom: .7rem; line-height: 1.35; padding-right: 2rem; }
+.proj-desc { color: var(--muted); font-size: .84rem; line-height: 1.65; margin-bottom: 1.2rem; }
+.proj-stack { display: flex; flex-wrap: wrap; gap: .38rem; }
+
+/* ACHIEVEMENTS */
+.achievements-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(265px,1fr)); gap: 1.2rem; margin-top: 3rem; }
+.ach-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; display: flex; gap: .9rem; align-items: flex-start; transition: transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s; transform-style: preserve-3d; will-change: transform; }
+.ach-card:hover { border-color: rgba(6,214,160,0.3); box-shadow: 0 12px 40px rgba(6,214,160,0.08); }
+.ach-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(6,214,160,0.1); border: 1px solid rgba(6,214,160,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; transition: transform .5s; }
+.ach-card:hover .ach-icon { transform: rotateY(180deg); }
+.ach-text { font-size: .85rem; color: var(--muted); line-height: 1.65; }
+
+/* EDUCATION */
+.edu-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(295px,1fr)); gap: 1.2rem; margin-top: 3rem; }
+.edu-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; transition: transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s; transform-style: preserve-3d; will-change: transform; position: relative; overflow: hidden; }
+.edu-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg,var(--accent2),var(--accent3)); transform: scaleX(0); transition: transform .4s; transform-origin: left; }
+.edu-card:hover { border-color: rgba(124,58,237,0.3); }
+.edu-card:hover::after { transform: scaleX(1); }
+.edu-degree { font-family: 'Syne',sans-serif; font-weight: 700; font-size: .98rem; margin-bottom: .4rem; }
+.edu-school { color: var(--accent2); font-size: .86rem; font-weight: 500; margin-bottom: .4rem; }
+.edu-year { font-family: 'JetBrains Mono',monospace; font-size: .7rem; color: var(--muted); }
+
+/* CONTACT */
+.contact-wrap { max-width: 680px; margin: 3rem auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 3rem; text-align: center; position: relative; overflow: hidden; }
+.contact-wrap::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top,rgba(79,156,249,0.07),transparent 60%); pointer-events: none; }
+.contact-title { font-family: 'Syne',sans-serif; font-size: 1.85rem; font-weight: 800; margin-bottom: .7rem; }
+.contact-sub { color: var(--muted); font-size: .93rem; margin-bottom: 2rem; line-height: 1.65; }
+.contact-links { display: flex; justify-content: center; gap: .85rem; flex-wrap: wrap; }
+.clink { display: inline-flex; align-items: center; gap: .45rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: .65rem 1.2rem; color: var(--text); text-decoration: none; font-size: .83rem; transition: all .25s; cursor: none; }
+.clink:hover { background: rgba(79,156,249,0.1); border-color: rgba(79,156,249,0.4); color: var(--accent); transform: translateY(-2px); }
+.clink.li:hover { background: rgba(6,214,160,0.1); border-color: rgba(6,214,160,0.4); color: var(--accent3); }
+.clink.dl { border-color: rgba(124,58,237,0.3); color: #a78bfa; }
+.clink.dl:hover { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.5); color: #c4b5fd; }
+.loc-badge { display: inline-flex; align-items: center; gap: .5rem; background: rgba(124,58,237,0.07); border: 1px solid rgba(124,58,237,0.2); border-radius: 10px; padding: .7rem 1.4rem; margin-top: 1.5rem; font-size: .83rem; color: var(--text); }
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity .75s,transform .75s; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+
+footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: center; color: var(--muted); font-size: .77rem; position: relative; z-index: 1; }
+footer span { color: var(--accent3); }
+
+@media(max-width:768px) { .nav-links,.nav-actions{display:none;} .hero-stats{gap:1.75rem;} }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <div class="nav-logo">RS</div>
+    <ul class="nav-links">
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="https://www.linkedin.com/in/rishimaanshukla/" target="_blank" class="nav-li">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="#" class="nav-dl" onclick="dlResume(event)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Resume
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="container" style="position:relative;z-index:2;width:100%;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="hero-content">
+        <div class="hero-badge"><div class="badge-dot"></div>Available for opportunities</div>
+        <h1 id="heroTitle"><span class="l1">Rishimaan</span><span class="l2">Shukla</span></h1>
+        <p class="hero-desc"><strong>Senior Java Backend Engineer</strong> with ~7 years building scalable microservices, event-driven architectures, and cloud-native systems on AWS &amp; Azure.</p>
+        <div class="hero-ctas">
+          <a href="#experience" class="btn-primary">View Experience →</a>
+          <a href="https://www.linkedin.com/in/rishimaanshukla/" target="_blank" class="btn-li">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+          <a href="#" class="btn-dl" onclick="dlResume(event)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Resume
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-num" id="s1">0+</div><div class="stat-label">Years Exp.</div></div>
+          <div><div class="stat-num" id="s2">0+</div><div class="stat-label">Services Migrated</div></div>
+          <div><div class="stat-num" id="s3">0%</div><div class="stat-label">Coverage Boost</div></div>
+        </div>
+      </div>
+
+      <!-- FLOATING 3D CARD -->
+      <div class="hero-3d-wrap">
+        <div class="hero-3d-card" id="c3d">
+          <div class="c3-avatar">RS</div>
+          <div class="c3-name">Rishimaan Shukla</div>
+          <div class="c3-role">Senior Java Backend Engineer · Bengaluru</div>
+          <div class="c3-row"><div class="c3-icon b">☁️</div><div class="c3-txt"><strong>AWS &amp; Azure</strong>EC2, S3, SQS, Web Apps</div></div>
+          <div class="c3-row"><div class="c3-icon g">⚡</div><div class="c3-txt"><strong>Apache Kafka</strong>Event-driven systems</div></div>
+          <div class="c3-row"><div class="c3-icon p">🔧</div><div class="c3-txt"><strong>Spring Boot</strong>Microservices at scale</div></div>
+          <div class="c3-bars">
+            <div class="c3-bar-row"><span>Java / Spring</span><span>95%</span></div>
+            <div class="c3-bar"><div class="c3-bar-fill" style="width:95%;animation-delay:.2s"></div></div>
+            <div class="c3-bar-row"><span>Cloud (AWS/Azure)</span><span>85%</span></div>
+            <div class="c3-bar"><div class="c3-bar-fill" style="width:85%;animation-delay:.5s"></div></div>
+            <div class="c3-bar-row"><span>Kafka / Messaging</span><span>88%</span></div>
+            <div class="c3-bar"><div class="c3-bar-fill" style="width:88%;animation-delay:.8s"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// technical stack</div>
+      <h2 class="section-title">Skills &amp; Expertise</h2>
+      <p class="section-sub">A deep toolkit across the full backend lifecycle — architecture, development, deployment, and observability.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal reveal-delay-1"><div class="skill-cat">Languages &amp; Frameworks</div><div class="skill-name">Core Development</div><div class="skill-tags"><span class="tag a">Java 8+</span><span class="tag a">Spring Boot</span><span class="tag">Spring MVC</span><span class="tag">JPA/Hibernate</span><span class="tag">Apache CXF</span><span class="tag">Python</span></div></div>
+      <div class="skill-card reveal reveal-delay-1"><div class="skill-cat">Architecture</div><div class="skill-name">System Design</div><div class="skill-tags"><span class="tag a">Microservices</span><span class="tag a">Distributed Systems</span><span class="tag">Event-Driven</span><span class="tag">RESTful APIs</span></div></div>
+      <div class="skill-card reveal reveal-delay-2"><div class="skill-cat">Cloud &amp; Containers</div><div class="skill-name">Infrastructure</div><div class="skill-tags"><span class="tag g">AWS EC2/S3/SQS</span><span class="tag g">Azure Web Apps</span><span class="tag">Docker</span><span class="tag">Kubernetes</span></div></div>
+      <div class="skill-card reveal reveal-delay-2"><div class="skill-cat">Messaging &amp; Integration</div><div class="skill-name">Event Streaming</div><div class="skill-tags"><span class="tag a">Apache Kafka</span><span class="tag">JMS</span><span class="tag">MQ</span><span class="tag">Apigee Gateway</span></div></div>
+      <div class="skill-card reveal reveal-delay-3"><div class="skill-cat">Databases</div><div class="skill-name">Data Storage</div><div class="skill-tags"><span class="tag g">MongoDB</span><span class="tag">Oracle SQL</span><span class="tag">DB2</span><span class="tag">PL/SQL</span></div></div>
+      <div class="skill-card reveal reveal-delay-3"><div class="skill-cat">DevOps &amp; Monitoring</div><div class="skill-name">CI/CD &amp; Observability</div><div class="skill-tags"><span class="tag">Jenkins</span><span class="tag">GitHub</span><span class="tag">Splunk</span><span class="tag">Datadog</span><span class="tag p">OAuth/PGP</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// work history</div>
+      <h2 class="section-title">Experience</h2>
+      <p class="section-sub">Enterprise-scale engineering across insurance modernization, wealth management platforms, and fintech systems.</p>
+    </div>
+    <div class="exp-timeline">
+      <div class="exp-item reveal">
+        <div class="exp-box">
+          <div class="exp-header"><div class="exp-company">Ciklum India</div><div class="exp-date">Feb 2026 — Present</div></div>
+          <div class="exp-role">Senior Java Backend Engineer · Allianz MongoDB Modernization</div>
+          <div class="exp-desc">Large-scale initiative transforming legacy PL/SQL monoliths into scalable, high-performance microservices for Allianz insurance.</div>
+          <ul class="exp-points">
+            <li>Modernizing legacy PL/SQL workflows with Spring Boot microservices, improving maintainability and scalability</li>
+            <li>Designed and deployed containerized applications using Docker &amp; Kubernetes for efficient orchestration</li>
+            <li>Migrated relational data flows to MongoDB, optimizing schema design and query performance</li>
+            <li>Implemented Kafka event-driven communication for asynchronous, decoupled processing</li>
+            <li>Contributed to multi-cloud deployments on AWS (S3, SQS) and Azure for reliability at scale</li>
+          </ul>
+          <div class="exp-env"><span class="tag a">Java 17</span><span class="tag a">Spring Boot</span><span class="tag">MongoDB</span><span class="tag">Kafka</span><span class="tag">Docker</span><span class="tag">Kubernetes</span></div>
+        </div>
+      </div>
+      <div class="exp-item reveal">
+        <div class="exp-box">
+          <div class="exp-header"><div class="exp-company">Tata Consultancy Services (TCS)</div><div class="exp-date">Aug 2019 — Jan 2026</div></div>
+          <div class="exp-role">Senior Java Backend Engineer · Enterprise Wealth Management</div>
+          <div class="exp-desc">Led backend development for enterprise wealth management platforms involving document processing, onboarding workflows, and multi-system integrations across India, US &amp; Europe.</div>
+          <ul class="exp-points">
+            <li>Developed scalable Spring Boot services enabling seamless data flow across upstream/downstream systems</li>
+            <li>Architected Kafka &amp; JMS event-driven communication for real-time, loosely coupled interactions</li>
+            <li>Led migration of 570+ services from HALB to HAWS enterprise platform</li>
+            <li>Automated certificate, token &amp; key renewal (PGP, OAuth, SSL), reducing manual intervention significantly</li>
+            <li>Deployed high-availability apps on Azure Web Apps; optimized Azure SQL through indexing &amp; tuning</li>
+            <li>Built custom health check &amp; retry framework, reducing downstream failures by 30%</li>
+            <li>Awarded for Backend Reliability Automation — 40% monitoring coverage boost, 70% manual effort reduction</li>
+          </ul>
+          <div class="exp-env"><span class="tag a">Java 8</span><span class="tag a">Spring Boot</span><span class="tag">Kafka</span><span class="tag">JMS</span><span class="tag g">Azure</span><span class="tag">Jenkins</span><span class="tag">Apigee</span><span class="tag">Splunk</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// notable work</div>
+      <h2 class="section-title">Projects</h2>
+      <p class="section-sub">Highlights from enterprise backend systems, automation initiatives, and AI-powered tools.</p>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card reveal reveal-delay-1"><div class="proj-num">01</div><div class="proj-title">Middleware Integration — Publisher to Subscriber Delivery</div><div class="proj-desc">CXF-based backend services for secure publisher-subscriber communication with PGP encryption, data transformation, and pipeline validation at enterprise scale.</div><div class="proj-stack"><span class="tag a">Java</span><span class="tag a">Spring Boot</span><span class="tag">Apache CXF</span><span class="tag p">PGP</span></div></div>
+      <div class="project-card reveal reveal-delay-2"><div class="proj-num">02</div><div class="proj-title">Service Migration — HALB to HAWS Platform</div><div class="proj-desc">Orchestrated migration of 570+ backend services to a new enterprise platform. Automated deployment pipelines and certificate/token renewal processes.</div><div class="proj-stack"><span class="tag a">Java</span><span class="tag a">Spring Boot</span><span class="tag">Jenkins</span><span class="tag">GitHub</span></div></div>
+      <div class="project-card reveal reveal-delay-3"><div class="proj-num">03</div><div class="proj-title">Microsoft Teams Bot — Internal Gifting Automation</div><div class="proj-desc">Built and deployed an internal Teams bot for automated e-gift distribution, improving employee engagement during the COVID remote work period.</div><div class="proj-stack"><span class="tag a">Java</span><span class="tag a">Spring Boot</span><span class="tag g">Teams API</span><span class="tag">REST APIs</span></div></div>
+      <div class="project-card reveal reveal-delay-1"><div class="proj-num">04</div><div class="proj-title">GenAI Email Automation System</div><div class="proj-desc">LLM-powered email automation system with custom dashboard and Slack integrations — enabling intelligent content generation and workflow automation.</div><div class="proj-stack"><span class="tag g">GenAI / LLMs</span><span class="tag a">Java</span><span class="tag g">Slack API</span><span class="tag p">Dashboard</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ACHIEVEMENTS -->
+<section>
+  <div class="container">
+    <div class="reveal"><div class="section-label">// recognition</div><h2 class="section-title">Achievements</h2></div>
+    <div class="achievements-grid">
+      <div class="ach-card reveal reveal-delay-1"><div class="ach-icon">🏆</div><div class="ach-text">Awarded for <strong style="color:var(--text)">Backend Reliability Automation</strong> — monitoring coverage up 40%, manual effort down 70%.</div></div>
+      <div class="ach-card reveal reveal-delay-2"><div class="ach-icon">🎯</div><div class="ach-text">Led a <strong style="color:var(--text)">3-member team</strong> delivering a critical production module with <strong style="color:var(--accent3)">zero production defects</strong>.</div></div>
+      <div class="ach-card reveal reveal-delay-3"><div class="ach-icon">⚡</div><div class="ach-text">Built a custom <strong style="color:var(--text)">health check &amp; retry framework</strong> reducing downstream failures by <strong style="color:var(--accent3)">30%</strong>.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EDUCATION -->
+<section>
+  <div class="container">
+    <div class="reveal"><div class="section-label">// academic background</div><h2 class="section-title">Education</h2></div>
+    <div class="edu-grid">
+      <div class="edu-card reveal reveal-delay-1"><div class="edu-degree">Master of Computer Applications (MCA)</div><div class="edu-school">Jaipur National University</div><div class="edu-year">Dec 2019 — Dec 2021 · India</div></div>
+      <div class="edu-card reveal reveal-delay-2"><div class="edu-degree">Bachelor of Computer Applications (BCA)</div><div class="edu-school">University of Lucknow</div><div class="edu-year">Aug 2016 — May 2019 · India</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="reveal"><div class="section-label">// let's connect</div><h2 class="section-title" style="text-align:center">Get in Touch</h2></div>
+    <div class="contact-wrap reveal">
+      <div class="contact-title">Open to New Opportunities</div>
+      <div class="contact-sub">Whether it's a backend engineering role, architecture challenge, or distributed systems collaboration — I'd love to hear from you.</div>
+      <div class="contact-links">
+        <a href="mailto:rishimaanshukla@gmail.com" class="clink"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>rishimaanshukla@gmail.com</a>
+        <a href="tel:+919616388850" class="clink"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>+91-9616388850</a>
+        <a href="https://www.linkedin.com/in/rishimaanshukla/" target="_blank" class="clink li"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>linkedin.com/in/rishimaanshukla</a>
+        <a href="#" class="clink dl" onclick="dlResume(event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download Resume</a>
+      </div>
+      <div class="loc-badge">📍 <strong>Bengaluru, India</strong> &nbsp;·&nbsp; Open to remote &amp; hybrid roles</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Built by <span>Rishimaan Shukla</span> · Senior Java Backend Engineer · Bengaluru, India</p>
+  </div>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+document.querySelectorAll('a,button,.skill-card,.project-card,.ach-card,.edu-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('big'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('big'));
+});
+(function ar(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+
+/* ── PARTICLE BG ── */
+const bgC=document.getElementById('bg-canvas'),bgX=bgC.getContext('2d');
+let W,H;
+function rb(){W=bgC.width=window.innerWidth;H=bgC.height=window.innerHeight;}rb();window.addEventListener('resize',rb);
+const COLS=['79,156,249','124,58,237','6,214,160'];
+class P{constructor(){this.reset();}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.35;this.vy=(Math.random()-.5)*.35;this.r=Math.random()*1.6+.3;this.a=Math.random()*.45+.1;this.c=COLS[Math.floor(Math.random()*3)];}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}draw(){bgX.beginPath();bgX.arc(this.x,this.y,this.r,0,Math.PI*2);bgX.fillStyle=`rgba(${this.c},${this.a})`;bgX.fill();}}
+const pts=Array.from({length:160},()=>new P());
+(function ab(){bgX.clearRect(0,0,W,H);pts.forEach(p=>{p.update();p.draw();});for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){bgX.beginPath();bgX.moveTo(pts[i].x,pts[i].y);bgX.lineTo(pts[j].x,pts[j].y);bgX.strokeStyle=`rgba(79,156,249,${(1-d/130)*.07})`;bgX.lineWidth=.5;bgX.stroke();}}requestAnimationFrame(ab);})();
+
+/* ── HERO TORUS 3D ── */
+const hc=document.getElementById('hero-canvas'),hx=hc.getContext('2d');
+let hW=0,hH=0,hT=0;
+function rh(){hW=hc.width=hc.offsetWidth||window.innerWidth;hH=hc.height=hc.offsetHeight||window.innerHeight;}
+window.addEventListener('resize',rh);setTimeout(rh,200);
+(function ah(){
+  if(hW>0&&hH>0){
+    hx.clearRect(0,0,hW,hH);hT+=.007;
+    const cx=hW*.73,cy=hH*.5,R=145,r=50,N=200,n=64;
+    for(let i=0;i<N;i++){const u=i/N*Math.PI*2;for(let j=0;j<n;j++){const v=j/n*Math.PI*2,X=(R+r*Math.cos(v))*Math.cos(u+hT),Y=(R+r*Math.cos(v))*Math.sin(u+hT),Z=r*Math.sin(v),fov=650,sx=cx+X*fov/(fov-Z*.5),sy=cy+Y*fov/(fov-Z*.5)*.42+Z*.32,br=(Z+r)/(2*r),al=.1+br*.28,sz=.7+br*.9,h=Math.round(195+br*90);hx.beginPath();hx.arc(sx,sy,sz,0,Math.PI*2);hx.fillStyle=`hsla(${h},80%,65%,${al})`;hx.fill();}}
+  }
+  requestAnimationFrame(ah);
+})();
+
+/* ── COUNTER ANIMATION ── */
+function countUp(el,target,suffix,dur){let s=0,step=target/60;const t=setInterval(()=>{s=Math.min(s+step,target);el.textContent=Math.round(s)+suffix;if(s>=target)clearInterval(t);},dur/60);}
+const so=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){countUp(document.getElementById('s1'),7,'+',1200);countUp(document.getElementById('s2'),570,'+',1800);countUp(document.getElementById('s3'),40,'%',1500);so.disconnect();}});},{threshold:.3});
+so.observe(document.querySelector('.hero-stats'));
+
+/* ── SCROLL REVEAL ── */
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);}});},{threshold:.07});
+document.querySelectorAll('.reveal').forEach(r=>ro.observe(r));
+
+/* ── 3D TILT on all cards ── */
+document.querySelectorAll('.skill-card,.project-card,.ach-card,.edu-card,.exp-box,.contact-wrap').forEach(el=>{
+  el.style.transformStyle='preserve-3d';
+  el.addEventListener('mousemove',e=>{
+    const rc=el.getBoundingClientRect(),px=(e.clientX-rc.left)/rc.width-.5,py=(e.clientY-rc.top)/rc.height-.5;
+    el.style.transform=`perspective(900px) rotateY(${px*14}deg) rotateX(${-py*10}deg) translateZ(8px)`;
+  });
+  el.addEventListener('mouseleave',()=>{el.style.transform='perspective(900px) rotateY(0deg) rotateX(0deg) translateZ(0)';});
+});
+
+/* ── HERO TITLE PARALLAX ── */
+const ht=document.getElementById('heroTitle');
+document.addEventListener('mousemove',e=>{if(!ht)return;const px=(e.clientX/window.innerWidth-.5)*14,py=(e.clientY/window.innerHeight-.5)*10;ht.style.transform=`perspective(900px) rotateX(${-py*.4}deg) rotateY(${px*.4}deg)`;});
+
+/* ── PROJECT CARD SPOTLIGHT ── */
+document.querySelectorAll('.project-card').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');});});
+
+/* ── HERO 3D CARD MOUSE FOLLOW ── */
+const c3=document.getElementById('c3d');
+if(c3){document.addEventListener('mousemove',e=>{const px=(e.clientX/window.innerWidth-.5),py=(e.clientY/window.innerHeight-.5);c3.style.animationPlayState='paused';c3.style.transform=`rotateY(${px*18}deg) rotateX(${-py*12}deg) translateZ(10px)`;});}
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>{document.getElementById('mainNav').style.background=window.scrollY>60?'rgba(5,8,16,0.97)':'rgba(5,8,16,0.75)';});
+
+/* ── DOWNLOAD RESUME ── */
+function dlResume(e){e.preventDefault();const txt=`RISHIMAAN SHUKLA
+Senior Java Backend Engineer
+Bengaluru, India | rishimaanshukla@gmail.com | +91-9616388850
+LinkedIn: https://www.linkedin.com/in/rishimaanshukla/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Senior Java Backend Engineer with ~7 years of experience building scalable backend systems,
+microservices-based architectures, distributed systems, and cloud-native applications.
+Strong expertise in Java, Spring Boot, and RESTful API development, with hands-on experience
+designing and deploying solutions on AWS and Azure. Skilled in event-driven architecture using
+Kafka, system performance optimization, and large-scale data processing with MongoDB and SQL.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SKILLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Languages & Frameworks : Java 8+, Spring Boot, Spring MVC, JPA/Hibernate, Apache CXF, Python
+Architecture           : Distributed Systems, Event-Driven Architecture, RESTful APIs
+Cloud & Containers     : Azure (Web Apps, SQL), AWS (EC2, S3, SQS), Docker, Kubernetes
+Messaging & Integration: Kafka, JMS, MQ, Apigee Gateway
+DevOps & CI/CD         : Jenkins, GitHub, Artifactory, CI/CD Pipelines, Shell Scripting
+Databases              : Oracle, SQL, DB2, PL/SQL, MongoDB
+Monitoring             : Splunk, Datadog
+Security               : OAuth, Multi-Auth, PGP, Symmetric Key Management
+Methodologies          : Agile, Scrum, TDD, SDLC
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WORK EXPERIENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ciklum India
+Senior Java Backend Engineer                              February 2026 – Present
+Allianz MongoDB Modernization Initiative
+• Modernizing legacy PL/SQL workflows using Spring Boot microservices
+• Designed and deployed containerized applications with Docker and Kubernetes
+• Migrated relational data flows to MongoDB, optimizing schema and query performance
+• Built and optimized REST APIs, improving response time and system performance
+• Implemented event-driven communication using Kafka
+• Contributed to cloud deployments on AWS (S3, SQS) and Azure
+Environment: Java 17, Spring Boot, MongoDB, SQL, PL/SQL, REST APIs, Microservices, Git
+
+Tata Consultancy Services (TCS), Chennai
+Senior Java Backend Engineer                              August 2019 – January 2026
+Enterprise Wealth Management Platforms
+• Developed scalable Spring Boot backend services for seamless data flow
+• Designed RESTful APIs and batch processing solutions for high-performance data exchange
+• Architected event-driven communication using Kafka and JMS
+• Led migration of 570+ services from HALB to HAWS platform
+• Automated certificate, token, and key renewal (PGP, OAuth, SSL)
+• Deployed and managed applications on Azure Web Apps with high availability
+• Optimized Azure SQL queries through indexing and tuning
+• Built custom health check and retry framework — reduced downstream failures by 30%
+Environment: Java 8, Spring Boot, Kafka, JMS, Splunk, Azure, Jenkins, GitHub, Apigee
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROJECTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Middleware Integration – Publisher to Subscriber Data Delivery
+   Tech: Java, Spring Boot, Apache CXF, PGP, Shell Scripting
+   Led CXF-based backend services for secure publisher-subscriber communication.
+
+2. Service Migration from HALB to HAWS
+   Tech: Java, Spring Boot, Shell Scripting, Jenkins, GitHub
+   Migrated 570+ backend services to new enterprise platform.
+
+3. Bot Application for Internal Gifting via Microsoft Teams
+   Tech: Java, Spring Boot, REST APIs, Microsoft Teams API
+   Developed Teams bot for automated e-gift distribution.
+
+4. GenAI Email Automation System
+   Tech: Java, LLMs, Slack API, Dashboard
+   Built GenAI-based email automation with dashboard and Slack integrations.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACHIEVEMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Awarded for Backend Reliability Automation — +40% monitoring coverage, -70% manual effort
+• Led 3-member team delivering critical module with ZERO production defects
+• Built health check & retry framework reducing downstream failures by 30%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EDUCATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Master of Computer Applications (MCA)
+Jaipur National University, India — Dec 2019 – Dec 2021
+
+Bachelor of Computer Applications (BCA)
+University of Lucknow, India — Aug 2016 – May 2019
+`;
+const blob=new Blob([txt],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Rishimaan_Shukla_Resume.txt';a.click();URL.revokeObjectURL(url);}
+</script>
+</body>
+</html>
